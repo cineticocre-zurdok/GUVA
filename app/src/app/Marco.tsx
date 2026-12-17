@@ -1,5 +1,5 @@
 import { NavLink, Outlet } from 'react-router-dom';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useRegisterSW } from 'virtual:pwa-register/react';
 import { useSesion } from '../auth/Sesion';
 import { NOMBRE_ROL, type Rol } from '../lib/tipos';
@@ -13,7 +13,9 @@ export const MENU: ItemMenu[] = [
   { a: '/', texto: 'Inicio', icono: '⌂', roles: ['admin', 'vendedor', 'bodega'] },
   { a: '/ruta', texto: 'Mi ruta', icono: '⛟', roles: ['vendedor'] },
   { a: '/rutas', texto: 'Rutas', icono: '⛟', roles: ['admin', 'bodega'] },
+  { a: '/mostrador', texto: 'Vender', icono: '⊕', roles: ['admin'] },
   { a: '/ventas', texto: 'Ventas', icono: '$', roles: ['admin', 'vendedor'] },
+  { a: '/cobranza', texto: 'Cobranza', icono: '◷', roles: ['admin'] },
   { a: '/clientes', texto: 'Clientes', icono: '☷', roles: ['admin'] },
   { a: '/catalogo', texto: 'Catálogo', icono: '▦', roles: ['admin', 'vendedor', 'bodega'] },
   { a: '/inventario', texto: 'Inventario', icono: '▤', roles: ['admin', 'vendedor', 'bodega'] },
@@ -56,6 +58,10 @@ export function Marco() {
   const { needRefresh: [hayVersion], updateServiceWorker } = useRegisterSW();
   const items = MENU.filter(i => perfil && i.roles.includes(perfil.rol));
   const porEnviar = cola.pendientes.length;
+  // Celular: hasta 5 accesos abajo; el resto en «Más»
+  const [masAbierto, setMasAbierto] = useState(false);
+  const abajo = items.length > 5 ? items.slice(0, 4) : items;
+  const resto = items.length > 5 ? items.slice(4) : [];
 
   async function cerrarSesion() {
     const n = estadoCola().pendientes.length;
@@ -128,14 +134,32 @@ export function Marco() {
 
         {/* Navegación inferior: celular */}
         <nav className="no-imprimir fixed inset-x-0 bottom-0 z-30 grid border-t border-cacao-200 bg-white pb-[env(safe-area-inset-bottom)] md:hidden"
-             style={{ gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))` }}>
-          {items.map(i => (
-            <NavLink key={i.a} to={i.a} end={exacto(i.a)}
+             style={{ gridTemplateColumns: `repeat(${abajo.length + (resto.length ? 1 : 0)}, minmax(0, 1fr))` }}>
+          {abajo.map(i => (
+            <NavLink key={i.a} to={i.a} end={exacto(i.a)} onClick={() => setMasAbierto(false)}
               className={({ isActive }) => `flex min-w-0 flex-col items-center py-2 text-[11px] leading-tight ${isActive ? 'font-bold text-cacao-800' : 'text-cacao-600'}`}>
               <span aria-hidden className="text-xl leading-6">{i.icono}</span>{i.texto}
             </NavLink>
           ))}
+          {resto.length > 0 && (
+            <button type="button" onClick={() => setMasAbierto(v => !v)} aria-expanded={masAbierto}
+                    className={`flex min-w-0 flex-col items-center py-2 text-[11px] leading-tight ${masAbierto ? 'font-bold text-cacao-800' : 'text-cacao-600'}`}>
+              <span aria-hidden className="text-xl leading-6">⋯</span>Más
+            </button>
+          )}
         </nav>
+        {masAbierto && resto.length > 0 && (
+          <div className="no-imprimir fixed inset-0 z-20 bg-black/30 md:hidden" onClick={() => setMasAbierto(false)}>
+            <nav className="absolute inset-x-0 bottom-16 mx-3 grid grid-cols-3 gap-1 rounded-2xl bg-white p-2 shadow-lg" aria-label="Más secciones">
+              {resto.map(i => (
+                <NavLink key={i.a} to={i.a} end={exacto(i.a)} onClick={() => setMasAbierto(false)}
+                  className={({ isActive }) => `flex flex-col items-center rounded-xl py-3 text-xs ${isActive ? 'bg-cacao-100 font-bold text-cacao-800' : 'text-cacao-600'}`}>
+                  <span aria-hidden className="text-xl leading-6">{i.icono}</span>{i.texto}
+                </NavLink>
+              ))}
+            </nav>
+          </div>
+        )}
       </div>
     </div>
   );

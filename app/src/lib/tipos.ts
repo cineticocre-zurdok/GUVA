@@ -100,6 +100,8 @@ export interface ResumenDiario {
   gastos: number;
   resultado_operativo_estimado: number;
   flujo_efectivo_operativo: number;
+  devoluciones: number;
+  reembolsos: number;
 }
 
 // ---- Entrega 2: ventas en ruta ----
@@ -158,6 +160,29 @@ export interface SaldoVenta {
   saldo: number;
   fecha_vencimiento: string | null;
   vencida: boolean;
+  devuelto: number;
+  reembolsado: number;
+  registrada_en: string;
+  vendedor_id: string;
+}
+
+// ---- Entrega 3: devoluciones de cliente ----
+export interface DevolucionCliente {
+  id: string;
+  folio: string;
+  venta_id: string;
+  motivo: string;
+  importe: number;
+  reembolso: number;
+  metodo_reembolso: MetodoPago | null;
+  creado_en: string;
+}
+
+export interface DevolucionDetalle {
+  devolucion_id: string;
+  producto_id: string;
+  cantidad: number;
+  importe: number;
 }
 
 export interface Venta {
@@ -273,6 +298,12 @@ export const NOMBRE_GASTO: Record<CategoriaGasto, string> = {
   mantenimiento: 'Mantenimiento',
   operativo: 'Operativo',
   otro: 'Otro'
+};
+
+export const NOMBRE_CANAL: Record<Venta['canal'], string> = {
+  ruta: 'Ruta',
+  mayoreo: 'Mayoreo',
+  mostrador: 'Mostrador'
 };
 
 export const NOMBRE_ROL: Record<Rol, string> = {

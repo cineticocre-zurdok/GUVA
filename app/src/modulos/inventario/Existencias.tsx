@@ -28,6 +28,7 @@ export function Existencias() {
     <>
       <Encabezado titulo="Inventario" detalle={`${piezas(total)} piezas · ${filtrados.length} productos`}
         acciones={veMovimientos && <>
+          <Link to="/inventario/ajuste" className="inline-flex min-h-11 items-center rounded-xl bg-white px-4 text-sm font-semibold ring-1 ring-cacao-200">Mermas y ajustes</Link>
           <Link to="/inventario/movimientos" className="inline-flex min-h-11 items-center rounded-xl bg-white px-4 text-sm font-semibold ring-1 ring-cacao-200">Movimientos</Link>
           <Link to="/inventario/entrada" className="inline-flex min-h-11 items-center rounded-xl bg-cacao-800 px-4 text-sm font-semibold text-white">Registrar entrada</Link>
         </>} />

@@ -33,7 +33,7 @@ select pg_temp.espera_error($$select cancelar_gasto('cccccccc-0000-0000-0000-000
 select pg_temp.espera_error($$select cancelar_pago('bbbbbbbb-0000-0000-0000-000000000001', 'x')$$, 'cierre de ruta');
 select registrar_venta('{"id":"aaaaaaaa-0000-0000-0000-000000000020","canal":"mostrador",
   "renglones":[{"producto_id":"11111111-0000-0000-0000-000000000001","cantidad":1}],
-  "pagos":[{"id":"bbbbbbbb-0000-0000-0000-000000000020","metodo":"efectivo","monto":15}]}')->>'folio' as mostrador;
+  "pagos":[{"id":"bbbbbbbb-0000-0000-0000-000000000020","metodo":"efectivo","monto":16}]}')->>'folio' as mostrador;
 select pg_temp.espera_error($$select cancelar_pago('bbbbbbbb-0000-0000-0000-000000000020', 'x')$$, 'venta de contado');
 
 \echo '--- 17. Productos inactivos'

@@ -99,6 +99,6 @@ select pg_temp.espera_error(format($$select registrar_venta_offline('{"id":"%s",
 \echo '--- 5. Gasto y cierre: efectivo esperado = cobrado en efectivo - gastos en efectivo'
 select registrar_gasto('{"id":"eeeeeeee-0000-0000-0000-000000000001","categoria":"combustible","concepto":"Gasolina PRUEBA","monto":10,"metodo":"efectivo"}');
 select (cerrar_ruta(:'jornada', '[{"producto_id":"11111111-0000-0000-0000-000000000005","cantidad":15}]', 26)->>'efectivo_esperado')::numeric as esperado \gset
-select pg_temp.verifica(:'esperado' = 26, 'esperado 36 - 10 = 26');
+select pg_temp.verifica(:'esperado'::numeric = 26, 'esperado 36 - 10 = 26');
 
 \echo '=== PRUEBAS DE VENTAS OFFLINE PASARON ==='

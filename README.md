@@ -1,11 +1,12 @@
 # GUVA · Sistema de administración, distribución y control financiero
 
-Avance: **Base de datos del MVP + Entregas 1 y 2 del frontend**.
+Estado: **MVP completo (Entregas 1, 2 y 3)**.
 - Entrega 1: inicio de sesión, roles, catálogo, importación CSV, inventario de bodega, entradas, usuarios y ajustes.
 - Entrega 2: ventas en ruta (jornada, carga, confirmación, punto de venta, comprobante, cobro de abonos,
   gastos, cierre con conteo físico y revisión), clientes, consulta y cancelación de ventas, y **cola offline**.
-
-Siguiente: mayoreo y mostrador desde la PC, cuentas por cobrar, devoluciones/mermas y dashboard.
+- Entrega 3: venta de **mostrador y mayoreo** desde la PC (precio especial, descuento, crédito y comprobante),
+  **cuentas por cobrar** con antigüedad de saldos y abonos, **mermas, devoluciones a bodega y ajustes**,
+  **devoluciones de cliente** con reembolso calculado por el servidor y **dashboard** por periodo.
 
 Equipos: PC del negocio = matriz (administración y bodega) · 3 teléfonos de ruta, uno por vendedor.
 
@@ -18,7 +19,7 @@ guva/
 ├── app/                                      # PWA: React 19 + TypeScript + Vite + Tailwind
 │   ├── .env.example
 │   └── src/  (auth, app, ui, lib, modulos/{inicio,catalogo,inventario,usuarios,configuracion,
-│                                             ruta,rutas,ventas,clientes})
+│                                             ruta,rutas,ventas,clientes,mostrador,cobranza})
 ├── pruebas-navegador/                        # recorrido automático opcional (ver LEEME.md)
 └── supabase/
     ├── migrations/
@@ -27,13 +28,16 @@ guva/
     │   ├── 20261112000003_seguridad_rls.sql  # permisos, RLS, privilegios por columna
     │   ├── 20261117000004_catalogo_usuarios.sql # importación de catálogo y alta de usuarios
     │   ├── 20261117000005_correcciones.sql   # correcciones de la revisión de la Entrega 1
-    │   └── 20261118000006_ventas_offline.sql # venta capturada sin señal, liquidada por el servidor
+    │   ├── 20261118000006_ventas_offline.sql # venta capturada sin señal, liquidada por el servidor
+    │   ├── 20261217000007_devoluciones_cliente.sql # devoluciones de cliente, saldos y resumen con devoluciones
+    │   └── 20261217000008_permisos_funciones.sql   # cierre de permisos señalado por el revisor de Supabase
     └── tests/
         ├── 00_stub_supabase.sql              # solo pruebas locales (emula auth de Supabase)
         ├── 01_prueba_flujo_mvp.sql           # flujo completo de ruta, mayoreo y cierre
         ├── 02_prueba_catalogo_usuarios.sql   # importación de catálogo y alta de usuarios
         ├── 03_prueba_correcciones.sql        # cancelaciones, cierre, perfiles, productos inactivos
         ├── 04_prueba_ventas_offline.sql      # venta offline, cambio de precio, reenvío, gasto y cierre
+        ├── 05_prueba_devoluciones.sql        # devolución, reembolso, tope por producto, centavos, permisos
         └── correr_pruebas.sh                 # recrea la base y corre todas las pruebas
 ```
 
@@ -56,8 +60,12 @@ supabase link --project-ref <REF_DEL_PROYECTO>
 supabase db push                 # aplica supabase/migrations en orden
 ```
 
-Opción B · Panel web: *SQL Editor* → pega y ejecuta los seis archivos de `migrations/` **en orden**.
-Si ya habías aplicado los primeros cinco (Entrega 1), ejecuta solo `20261118000006_ventas_offline.sql`.
+Opción B · Panel web: *SQL Editor* → pega y ejecuta los ocho archivos de `migrations/` **en orden**.
+Si ya tenías aplicadas las seis primeras (Entrega 2), ejecuta solo la 0007 y la 0008.
+
+> En el proyecto actual de Supabase las ocho migraciones **ya están aplicadas** (la 0007 y la 0008, el 17/dic/2026).
+> Supabase pausa los proyectos del plan gratuito tras una semana sin uso: si la app deja de conectar,
+> entra al panel y pulsa **Restore project**.
 
 No ejecutes `supabase/tests/00_stub_supabase.sql` en el proyecto real: solo emula Supabase para pruebas locales.
 
@@ -103,7 +111,9 @@ npm test                        # pruebas unitarias
 npm run build                   # versión de producción en app/dist
 ```
 
-Publicar gratis: sube el repositorio a GitHub y conéctalo a Vercel, Netlify o Cloudflare Pages
+Publicación actual: cada `push` a `main` compila y publica la app en GitHub Pages
+(`.github/workflows/pages.yml`, dirección `https://<usuario>.github.io/GUVA/`).
+Alternativas gratuitas: Vercel, Netlify o Cloudflare Pages
 (carpeta raíz `app`, comando `npm run build`, salida `dist`, variables `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY`).
 En *Supabase → Authentication → URL Configuration* agrega la dirección pública de la app.
 
@@ -128,7 +138,7 @@ Requiere PostgreSQL 15+ instalado.
 
 ```bash
 bash supabase/tests/correr_pruebas.sh
-# Debe terminar con: === PRUEBAS DE VENTAS OFFLINE PASARON ===
+# Debe terminar con: === PRUEBAS DE DEVOLUCIONES PASARON ===
 ```
 
 Los datos de la prueba están marcados `es_demo = true` y nombres con "PRUEBA". Nunca se cargan en producción.
@@ -141,6 +151,9 @@ Los datos de la prueba están marcados `es_demo = true` y nombres con "PRUEBA". 
 - El vendedor no ve costos ni puede fijar precios; el servidor decide precio y costo.
 - Ventas, cobros, gastos, movimientos y cierres no se borran: se cancelan con motivo y movimiento compensatorio.
 - Lo que ya forma parte de un cierre de ruta no se cancela (se corrige con devolución de cliente).
+- Una devolución de cliente no puede exceder lo vendido; si la venta ya estaba pagada, el servidor calcula el reembolso
+  para que el saldo nunca quede negativo. Una venta con devoluciones ya no se cancela.
+- Las mermas y devoluciones a bodega las registra bodega o administración; los ajustes (+/−), solo administración.
 - Los perfiles y roles solo se cambian desde **Usuarios** (función `alta_perfil`).
 - Toda alta o cambio queda en `auditoria`.
 - Los comprobantes son internos: **no son CFDI**.

@@ -1,6 +1,7 @@
-# Manual básico de GUVA · Entrega 2
+# Manual básico de GUVA · versión 1.0
 
-Esta versión cubre catálogo, inventario de bodega, usuarios, clientes y **ventas en ruta** (carga, venta, cobro, gasto y cierre), también sin señal.
+Esta versión cubre catálogo, inventario de bodega, usuarios, clientes, **ventas en ruta** (carga, venta, cobro, gasto y cierre, también sin señal),
+**venta de mostrador y mayoreo** desde la PC, **cuentas por cobrar**, **mermas y ajustes**, **devoluciones de cliente** y el **dashboard**.
 
 ## Entrar
 
@@ -19,7 +20,11 @@ Esta versión cubre catálogo, inventario de bodega, usuarios, clientes y **vent
 | Abrir jornadas y revisar cierres | Sí | No | No |
 | Preparar y despachar cargas | Sí | No | Sí |
 | Vender, cobrar, gastos y cierre de ruta | No | Sí (su ruta) | No |
-| Ventas | Todas, y las cancela | Las suyas | No |
+| Venta de mostrador y mayoreo (PC) | Sí | No | No |
+| Ventas | Todas, las cancela y registra devoluciones | Las suyas | No |
+| Cuentas por cobrar y dashboard | Sí | No | No |
+| Mermas y devoluciones a bodega | Sí | No | Sí |
+| Ajustes de inventario (+/−) | Sí | No | No |
 | Clientes, usuarios y ajustes | Sí | No | No |
 
 ## Cargar el catálogo (administrador)
@@ -43,12 +48,23 @@ escribe el precio nuevo y el motivo (por ejemplo "Lista Ferrero diciembre"). El 
 4. Escribe el número de factura o remisión de Ferrero.
 5. **Registrar entrada.** Recibes un folio (EN-000001) y la existencia de bodega sube al instante.
 
-Las entradas no se borran. Si hubo un error, el administrador lo corrige con un ajuste (siguiente entrega) que queda registrado.
+Las entradas no se borran. Si hubo un error, el administrador lo corrige con un **ajuste** (ver *Mermas y ajustes*), que queda registrado.
 
 ## Consultar inventario
 
 **Inventario** muestra las piezas por ubicación: bodega principal y el inventario de cada vendedor.
 Marca **Bajo mínimo** para ver lo que hay que pedir. **Movimientos** muestra quién movió qué, cuándo y por qué.
+
+## Mermas y ajustes (administrador o bodega)
+
+**Inventario → Mermas y ajustes.**
+
+1. Elige el tipo:
+   - **Merma:** producto dañado, caducado o perdido. Sale del inventario.
+   - **Devolución a bodega:** el vendedor regresa mercancía de su inventario de ruta a la bodega principal.
+   - **Ajuste (−) / Ajuste (+):** solo el administrador. Corrigen un conteo que no coincide.
+2. Elige la ubicación (bodega o el inventario de un vendedor), agrega los productos con sus piezas y escribe el motivo.
+3. **Registrar.** Recibes un folio (DE-… o AJ-…) y queda en **Movimientos** con tu nombre.
 
 ## Clientes (administrador)
 
@@ -90,11 +106,55 @@ marca **Permite crédito** con su límite y sus días (máximo 60). Las ventas s
   cuando vuelvas a entrar **con tu mismo usuario**.
 - No borres los datos del navegador ni desinstales la app con registros por enviar: se perderían.
 
-## Ventas y cancelaciones
+## Venta de mostrador y mayoreo (administrador, PC matriz)
 
-**Ventas** muestra las ventas del día (el vendedor ve solo las suyas). Toca una para ver productos y cobros.
+1. **Vender** en el menú.
+2. Elige el **cliente**. GUVA aplica su lista de precios y propone el canal: **Mayoreo** para distribuidores, **Mostrador** para los demás.
+   Puedes cambiar el canal con los botones.
+3. Busca o escanea los productos. La mercancía sale de la **bodega principal** y GUVA muestra cuántas piezas hay.
+4. En cada producto puedes capturar las **piezas**, un **precio especial** (déjalo vacío para usar el de lista) y un **descuento en pesos**.
+5. Elige **Contado** (efectivo, transferencia u otro) o **Crédito** si el cliente lo tiene autorizado. GUVA avisa si se excede su límite.
+6. **Cobrar y registrar.** Se abre el comprobante para **Imprimir** o **Compartir**.
+
+Requiere internet. El servidor confirma precio y existencia; el precio especial queda marcado con * en el comprobante.
+
+## Ventas, comprobantes y cancelaciones
+
+**Ventas** muestra las ventas del día (el vendedor ve solo las suyas); cambia la fecha para ver otro día.
+Toca una para ver productos, cobros, devoluciones y saldo. **Ver comprobante** lo abre para imprimir o compartir.
 El administrador puede **cancelarla con un motivo**: la mercancía regresa al inventario y sus cobros se cancelan.
-Una venta de una jornada ya cerrada no se cancela; se corrige con una devolución de cliente.
+Una venta de una jornada ya cerrada no se cancela; se corrige con una **devolución de cliente**.
+
+## Devolución de cliente (administrador)
+
+1. **Ventas →** toca la venta **→ Registrar devolución de cliente.**
+2. Escribe cuántas piezas devuelve de cada producto (no puede ser más de lo que se vendió) y el **motivo**.
+3. GUVA muestra el importe devuelto, el saldo de la venta y el **reembolso**:
+   - Si la venta tiene saldo pendiente (crédito), la devolución **baja el saldo** y no hay reembolso.
+   - Si ya estaba pagada, debes **reembolsar** al cliente la diferencia. Elige cómo (efectivo, transferencia u otro).
+4. **Registrar devolución.** La mercancía entra a la bodega principal. Si viene dañada, regístrala después como **merma**.
+
+Una venta con devoluciones ya no se puede cancelar.
+
+## Cuentas por cobrar (administrador)
+
+**Cobranza** muestra a los clientes con saldo, ordenados por lo más vencido, y los totales por antigüedad:
+al corriente, vencido 1–30, 31–60 y más de 60 días.
+
+1. Toca un cliente para ver sus ventas pendientes, con vencimiento y días de atraso.
+2. **Abonar:** escribe el monto (viene con el saldo completo), la forma de pago y una referencia opcional.
+3. **Registrar abono.** Recibes un folio (CO-…) y el saldo se actualiza.
+
+## Dashboard (administrador)
+
+**Inicio** muestra el periodo que elijas (**Hoy, 7 días, 30 días, Este mes**):
+
+- Venta neta, margen bruto, cobrado, gastos, flujo de efectivo, saldo por cobrar (en rojo si hay vencido),
+  inventario valorizado a costo y devoluciones.
+- **Venta diaria por canal** (ruta, mayoreo, mostrador). Pasa el cursor sobre una barra para ver el detalle, o pulsa **Ver tabla**.
+- **Productos con más margen** del periodo y los productos **bajo su stock mínimo**.
+
+La venta neta y el costo descuentan las devoluciones del día en que se registran.
 
 ## Dar de alta a una persona (administrador)
 

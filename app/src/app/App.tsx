@@ -24,6 +24,10 @@ import { Rutas } from '../modulos/rutas/Rutas';
 import { DetalleJornada } from '../modulos/rutas/Jornada';
 import { Ventas } from '../modulos/ventas/Ventas';
 import { Clientes } from '../modulos/clientes/Clientes';
+import { Mostrador } from '../modulos/mostrador/Mostrador';
+import { ComprobanteVenta } from '../modulos/ventas/ComprobanteVenta';
+import { Cobranza } from '../modulos/cobranza/Cobranza';
+import { Ajuste } from '../modulos/inventario/Ajuste';
 
 function Solo({ roles, children }: { roles: Rol[]; children: ReactNode }) {
   const { perfil } = useSesion();
@@ -62,6 +66,7 @@ function Enrutador() {
         <Route path="catalogo/importar" element={<Solo roles={['admin']}><ImportarCatalogo /></Solo>} />
         <Route path="inventario" element={<Existencias />} />
         <Route path="inventario/entrada" element={<Solo roles={['admin', 'bodega']}><NuevaEntrada /></Solo>} />
+        <Route path="inventario/ajuste" element={<Solo roles={['admin', 'bodega']}><Ajuste /></Solo>} />
         <Route path="inventario/movimientos" element={<Solo roles={['admin', 'bodega']}><Movimientos /></Solo>} />
         <Route path="ruta" element={<Solo roles={['vendedor']}><MiRuta /></Solo>} />
         <Route path="ruta/vender" element={<Solo roles={['vendedor']}><Vender /></Solo>} />
@@ -72,6 +77,9 @@ function Enrutador() {
         <Route path="rutas" element={<Solo roles={['admin', 'bodega']}><Rutas /></Solo>} />
         <Route path="rutas/:id" element={<Solo roles={['admin', 'bodega']}><DetalleJornada /></Solo>} />
         <Route path="ventas" element={<Solo roles={['admin', 'vendedor']}><Ventas /></Solo>} />
+        <Route path="ventas/:id/comprobante" element={<Solo roles={['admin', 'vendedor']}><ComprobanteVenta /></Solo>} />
+        <Route path="mostrador" element={<Solo roles={['admin']}><Mostrador /></Solo>} />
+        <Route path="cobranza" element={<Solo roles={['admin']}><Cobranza /></Solo>} />
         <Route path="clientes" element={<Solo roles={['admin']}><Clientes /></Solo>} />
         <Route path="usuarios" element={<Solo roles={['admin']}><Usuarios /></Solo>} />
         <Route path="configuracion" element={<Solo roles={['admin']}><Configuracion /></Solo>} />
